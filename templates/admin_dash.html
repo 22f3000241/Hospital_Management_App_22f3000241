@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <style>
+    body {         
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="main">
+    <div id="canvas">
+
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+
+
+          <a class="navbar-brand" href="#">Welcome Admin</a>
+          
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="/summary">Summary</a>
+              </li>
+
+
+              <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="/login">Log Out</a>
+              </li>
+            </ul>
+            
+            <form class="d-flex" action="/search">
+              <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" name="search">
+              <select class="form-select me-2" aria-label="Default select example" name="key">
+                
+                <option value="user">Doctor</option>
+                <option value="e-book">Patient</option>
+              </select>
+              <button class="btn btn-outline-success" type="submit">Search</button>
+            </form>
+          </div>
+        </div>
+      </nav>
+      <br>
+      
+      <!-- Registered Doctors -->
+
+
+      <div id="content">
+        <h4>Registered Doctors</h4>
+        <div class="table" style="max-height:500px;overflow-y:scroll;">
+
+          <table class="table border">
+
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Name</th>
+                <th scope="col">Specialization</th>
+                <th scope="col" class="text-center">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for doctor in registered_doctors %}
+              <tr>
+                <th scope="row">{{ doctor.doctor_id }}</th>
+                <td>{{ doctor.full_name }}</td>
+                <td>{{ doctor.specialization }}</td>
+                <td class="text-center">
+                  
+                  <button type="button" class="btn btn-secondary me-2">edit</button>
+                  <button type="button" class="btn btn-danger me-2">Delete</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+      <br>
+      <!-- Registered Patients -->
+
+      <div id="content2" >
+        <h4>Registered Patients</h4>
+        <div class="table" style="max-height:500px;overflow-y: scroll;">
+          <table class="table border">
+            <thead>
+
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Name</th>
+                <th scope="col" class="text-center">Action</th>
+              </tr>
+
+            </thead>
+            <tbody>
+
+              {% for patient in registered_patients %}
+
+              <tr>
+                <th scope="row">{{ patient.patient_id }}</th>
+                <td>{{ patient.full_name }}</td>
+                <td class="text-center">
+                  
+                  <button type="button" class="btn btn-secondary me-2">edit</button>
+                  <button type="button" class="btn btn-danger me-2">Delete</button>
+                </td>
+              </tr>
+              
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    
+
+          <!-- Upcoming appointments -->
+
+      <div id="content2" >
+        <h4>Upcoming Appointments</h4>
+        <div class="table" style="max-height:500px;overflow-y: scroll;">
+          <table class="table border">
+            <thead>
+
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Patient Name</th>
+                <th scope="col">Doctor Name</th>
+                <th scope="col">Specialization</th>
+                <th scope="col">Patient history</th>
+                
+              </tr>
+
+            </thead>
+            <tbody>
+
+              {% for appointment in registered_appointments %}
+
+              <tr>
+                <th scope="row">{{appointment.appointment_id}}</th>
+                <td>{{ appointment.patient_id }}</td>
+                <td>{{ appointment.doctor_id }}</td>
+                <td>{{ appointment.dept_id }}</td>
+
+                <td class="text-center-2">
+                  <button type="button" class="btn btn-primary me-2">View</button>
+                </td>
+              </tr>
+              
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="text-end mx-5 my-10">
+        <a href="/add_doctor" class="btn btn-primary">Add Doctor</a>
+      </div>
+
+
+
+
+
+
+
+
+
+
+
+
+    </div>
+  </div>
+</body>
+</html>

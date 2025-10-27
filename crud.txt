@@ -1,0 +1,9 @@
+#create database
+python
+>>> from app import *
+>>> db.create_all()
+
+#create
+>>> user1=User(username="admin123",email="admin@user.com",password="1234",type="admin") 
+>>> db.session.add(user1)
+>>> db.session.commit()

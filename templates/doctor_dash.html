@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" 
+        rel="stylesheet" 
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" 
+        crossorigin="anonymous">
+  <style>
+    body {         
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="main">
+    <div id="canvas">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="#">Welcome Dr.{{ doctor.full_name}}</a>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+              <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                  <a class="nav-link active" aria-current="page" href="/login">Log Out</a>
+                </li>
+              </ul>
+            </div>  
+        </div>
+      </nav>
+      <br>
+      <br>
+      
+      <!-- Upcoming appointments -->
+
+
+      <div id="content">
+        <h4 class="ms-3">Upcoming Appointments</h4>
+        <div class="table" style="max-height:500px;overflow-y:scroll;">
+
+          <table class="table border">
+
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Patient Name</th>
+                <th scope="col">Patient History</th>
+                <th scope="col" class="text-center">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for patient in upcoming_appointment %}
+              <tr>
+                <th scope="row">{{ patient.patient_id}}</th>
+                <td>{{ patient.full_name }}</td>
+                <td class="text-center">
+                    <a href="" class="btn btn-secondary me-2">Update</a>
+                </td>
+                <td class="text-center">                                     
+                  <button type="button" class="btn btn-secondary me-2">Mark as Complete</button>
+                  <button type="button" class="btn btn-danger me-2">cancel</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+      <br>
+      <!-- Assigned Patients -->
+
+      <div id="content2" >
+        <h4 class="ms-3">Assigned Patients</h4>
+        <div class="table" style="max-height:500px;overflow-y: scroll;">
+          <table class="table border">
+            <thead>
+
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Name</th>
+                
+                <th scope="col" class="text-center">Action</th>
+              </tr>
+
+            </thead>
+            <tbody>
+
+              {% for patient in registered_patients %}
+
+              <tr>
+                <th scope="row">{{ patient.id }}</th>
+                <td>{{ patient.Name }}</td>
+                
+                <td class="text-center">
+                  <button type="button" class="btn btn-secondary me-2">View</button>                  
+                </td>
+              </tr>            
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    
+
+      <br>
+      <br>
+
+      <div class="text-end mx-5 my-10">
+        <a href="" class="btn btn-primary">Provide Availability</a>
+      </div>
+
+
+
+
+
+
+
+
+
+
+
+
+    </div>
+  </div>
+</body>
+</html>
