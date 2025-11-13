@@ -6,7 +6,7 @@ class User(db.Model):
     username = db.Column(db.String(), unique=True, nullable=False)
     email = db.Column(db.String(), unique=True, nullable=False)
     password = db.Column(db.String(), nullable=False)
-    type = db.Column(db.String(), default='general') # admin, doctor, or patient
+    type = db.Column(db.String(), default='patient') # admin, doctor, or patient
 
 
 

@@ -6,7 +6,7 @@ app=None
 
 def create_app():
     app=Flask(__name__)
-    app.secret_key = "your_secret_key_here" 
+    app.secret_key = "your_secret_key_here"
     app.debug=True
     app.config["SQLALCHEMY_DATABASE_URI"]="sqlite:///management_app.sqlite3"
     db.init_app(app)

@@ -31,7 +31,7 @@
                   <a class="nav-link active" aria-current="page" href="/history">History</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link active" aria-current="page" href="/login">Login</a>
+                  <a class="nav-link active" aria-current="page" href="/logout">Logout</a>
                   
               </ul>
             </div>  
@@ -42,47 +42,28 @@
       
       <!-- Upcoming appointments -->
 
-
-      <div id="content">
-        <h4 class="ms-3">Departments</h4>
-        <div class="table" style="max-height:500px;overflow-y:scroll;">
-
           <table class="table border">
-
             <thead>
               <tr>
-                <th scope="col">Cardiology</th>
-                <th scope="col">Oncology</th>
-                <th scope="col">General</th>
-                
+                <th scope="col">Department</th>
+                <th scope="col">Action</th>
               </tr>
             </thead>
-
             <tbody>
-                {% for patients in upcoming_appointments %}
+              {% for branch in branches %}
+              <tr>
+                <td>{{ branch }}</td>
 
-                <tr>
-
-                    <td>
-                        <button class="btn btn-secondary">View</button>
-                    </td>
-                    <td>
-                        <button class="btn btn-secondary">View</button>
-                    </td>
-                    <td>
-                        <button class="btn btn-secondary">View</button>
-                    </td>    
-                </tr>
-
-
-                {% endfor %}
-
+                <td>
+                  <a href="{{ url_for('view_specialization', specialization=branch) }}" 
+                  class="btn btn-primary btn-sm">View Doctors</a>
+                </td>
+              </tr>
+              {% endfor %}
             </tbody>
-
           </table>
-        </div>
-      </div>
-      <br>
+
+          
       <!-- Upcoming appointments -->
 
       <div id="content" >
