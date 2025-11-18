@@ -11,62 +11,71 @@
         crossorigin="anonymous">
 </head>
 
-<body>
-    <table class="table">
-  <thead>
-    <tr>
-      
-      <th scope="col">Day</th>
-      <th scope="col">Morning</th>
-      <th scope="col">Evening</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      
-      <td>Monday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
-    </tr>
-    <tr>
-      
-      <td>Tuesday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
-    </tr>
-    <tr>
-      
-      <td>Wednesday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
-    </tr>
-    <tr>
-     
-      <td>Thursday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
-    </tr>
-    <tr>
-      
-      <td>Friday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
 
-    </tr>
-    <tr>
-  
-      <td>Saturday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
-    </tr>
-    <tr>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+              <li class="nav-item">
+                <a class="btn btn-secondary" href="/patient">Home</a>
+                
+          </div>
+        </div>
+      </nav>
+
+  <div class="card-body">
+    <table class="table table-hover table-bordered text-center align-middle">
+      <thead>
+        <tr>
+          <th scope="col"><h4>Day</h4></th>
+          <th scope="col"><h4>Morning</h4></th>
+          <th scope="col"><h4>Afternoon</h4></th>
+          <th scope="col"><h4>Evening</h4></th>
+        </tr>
+        </thead>
+
+        <tbody>
+          {% for day in ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]%}
+          <tr>
+            <td class="fw-bolder">{{day}}</td>
+            <td>
+              {% if week[day].morning_slot %}
+                <a href="/book/{{ doctor.doctor_id }}/{{ day }}/morning" class="btn btn-success btn-sm">
+                  Book
+                </a>
+                
+              {% else %}
+              <span class="badge bg-danger p-2">Not Available</span>
+          {% endif %}
+          </td>
+
+          <td>
+        {% if week[day].afternoon_slot %}
+        <a href="/book/{{ doctor.doctor_id }}/{{ day }}/afternoon" class="btn btn-success btn-sm">
+          Book
+        </a>
+        {% else %}
+        <span class="badge bg-danger p-2">Not Available</span>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if week[day].evening_slot %}
+        <a href="/book/{{ doctor.doctor_id }}/{{ day }}/evening" class="btn btn-success btn-sm">
+          Book
+        </a>
+
+        {% else %}
+        <span class="badge bg-danger p-2">Not Available</span>
+        {% endif %}
+      </td>
       
-      <td>Sunday</td>
-      <td>{{}}</td>
-      <td>{{}}</td>
     </tr>
+    {% endfor %}
   </tbody>
 </table>
+
+
   
 </body>
 </html>

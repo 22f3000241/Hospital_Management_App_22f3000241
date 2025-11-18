@@ -21,11 +21,11 @@
     <div id="canvas">
       <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container-fluid">
-          <a class="navbar-brand" href="#">Welcome: {{patient.full_name}}</a>       
+          <a class="navbar-brand">Welcome: {{patient.full_name}}</a>       
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
               <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
-                  <a class="nav-link active" aria-current="page" href="/edit">edit profile</a>
+                  <a class="nav-link active" aria-current="page" href="/edit_patient/{{patient.patient_id}}">edit profile</a>
                 </li>
                 <li class="nav-item">
                   <a class="nav-link active" aria-current="page" href="/history">History</a>
@@ -50,12 +50,12 @@
               </tr>
             </thead>
             <tbody>
-              {% for branch in branches %}
+              {% for dept in departments %}
               <tr>
-                <td>{{ branch }}</td>
+                <td>{{ dept.dept_name }}</td>
 
                 <td>
-                  <a href="{{ url_for('view_specialization', specialization=branch) }}" 
+                  <a href="/view_doctor/{{ dept.dept_id }}" 
                   class="btn btn-primary btn-sm">View Doctors</a>
                 </td>
               </tr>

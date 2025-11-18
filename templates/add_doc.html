@@ -40,11 +40,6 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="specialization" class="form-label">Specialization</label>
-                    <input type="text" class="form-control" id="specialization" name="specialization" >
-                </div>
-
-                <div class="mb-3">
 
                     <label for="user_id" class="form-label">UserID:</label>
                     <input type="number" class="form-control" name="user_id" id="user_id">
@@ -60,9 +55,23 @@
                 </div>
                 <div class="mb-3">
 
-                    <label for="dept_id" class="form-label">Department ID</label>
-                    <input type="number" class="form-control" name="dept_id" id="dept_id">
+                    <label for="dept_id" class="form-label">Department</label>
+                    <select class="form-select" name="dept_id" id="dept_id" required>
+                        <option value="">Select</option>
+                        {% for dept in departments %}
+                            <option value="{{dept.dept_id}}">{{ dept.dept_name}}</option>
+                        {% endfor %}
+                    </select>
                 </div>
+
+                <div class="mb-3">
+
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+
+
+
                 <div class="mb-3">
                     <label for="bio" class="form-label">Bio</label>
                     <textarea class="form-control" name="bio" id="bio" rows="3"></textarea>

@@ -66,7 +66,7 @@
               <tr>
                 <th scope="col">ID</th>
                 <th scope="col">Name</th>
-                <th scope="col">Specialization</th>
+                <th scope="col">Department</th>
                 <th scope="col" class="text-center">Action</th>
               </tr>
             </thead>
@@ -75,8 +75,9 @@
               {% for doctor in registered_doctors %}
               <tr>
                 <th scope="row">{{ doctor.doctor_id }}</th>
+                
                 <td>{{ doctor.full_name }}</td>
-                <td>{{ doctor.specialization }}</td>
+                <td>{{doctor.department.dept_name}}</td>
                 <td class="text-center">
                   
                   <a href="/edit_doctor/{{doctor.doctor_id}}" class="btn btn-secondary me-2">edit</a>
@@ -139,7 +140,7 @@
                 <th scope="col">ID</th>
                 <th scope="col">Patient Name</th>
                 <th scope="col">Doctor Name</th>
-                <th scope="col">Specialization</th>
+                <th scope="col">Department</th>
                 <th scope="col">Patient history</th>
                 
               </tr>
@@ -151,9 +152,9 @@
 
               <tr>
                 <th scope="row">{{appointment.appointment_id}}</th>
-                <td>{{ appointment.patient_id }}</td>
-                <td>{{ appointment.doctor_id }}</td>
-                <td>{{ appointment.dept_id }}</td>
+                <td>{{ appointment.patient.full_name }}</td>
+                <td>{{ appointment.doctor.full_name }}</td>
+                <td>{{ appointment.doctor.department.dept_name}}</td>
 
                 <td class="text-center-2">
                   <button type="button" class="btn btn-primary me-2">View</button>

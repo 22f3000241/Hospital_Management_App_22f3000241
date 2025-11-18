@@ -20,9 +20,12 @@ def login():
                 elif this_user.type == 'doctor':
                     return redirect("/doctor")
                 elif this_user.type == 'patient':
-                    patient=Patient(user_id=this_user.id,full_name=username)
-                    db.session.add(patient)
-                    db.session.commit()
+                    patient=Patient.query.filter_by(user_id=this_user.id).first()
+
+                    if not patient:
+                        patient=Patient(user_id=this_user.id,full_name=username)
+                        db.session.add(patient)
+                        db.session.commit()
                     return redirect("/patient")
                 else:
                     return "Invalid user type"
@@ -82,14 +85,18 @@ def search():
 @app.route('/delete_doctor/<int:doctor_id>', methods=['GET', 'POST'])
 def delete_doctor(doctor_id):
     doctor = Doctor.query.get(doctor_id)
+    user=User.query.get(doctor.user_id)
     db.session.delete(doctor)
+    db.session.delete(user)
     db.session.commit()
     return redirect("/admin")
 
 @app.route('/delete_patient/<int:patient_id>',methods=['GET', 'POST'])
 def delete_patient(patient_id):
     patient=Patient.query.get(patient_id)
+    user=User.query.get(patient.user_id)
     db.session.delete(patient)
+    db.session.delete(user)
     db.session.commit()
     return redirect("/admin")
 
@@ -107,7 +114,6 @@ def edit_patient(patient_id):
 def update_doctor(doctor_id):
     doctor=Doctor.query.get(doctor_id)
     doctor.full_name=request.form['full_name']
-    doctor.specialization=request.form['specialization']
     doctor.user_id=request.form['user_id']
     doctor.email=request.form['email']
     doctor.dept_id = request.form['dept_id']
@@ -132,7 +138,7 @@ def update_patient(patient_id):
     if dob=='None' or dob=='':
         patient.dob=None
     else:
-        patient.dob=datetime.strptime(dob,"%d-%Y-%m").date()
+        patient.dob=datetime.strptime(dob,"%d-%m-%Y").date()
 
 
     db.session.commit()
@@ -142,35 +148,75 @@ def update_patient(patient_id):
 @app.route("/add_doctor",methods=["GET","POST"])
 def add_doctor():
     if request.method=="POST":
-        full_name=request.form.get("full_name")
-        specialization=request.form.get("specialization")
-        dept_id = request.form.get("dept_id")
-        experience_years=request.form.get("experience_years")
-        user_id = request.form.get("user_id")
-        email=request.form.get("email")
-        bio = request.form.get("bio")
-        is_available = True if request.form.get("is_available") else False
-        
 
-        new_doctor=Doctor(user_id=user_id,full_name=full_name,specialization=specialization,experience_years=experience_years,dept_id=dept_id,email=email,bio=bio,is_available=is_available)
+        username=request.form.get("email")
+        password=request.form.get("password")
+        email=request.form.get("email")
+        user=User(username=email,password=password,email=email,type="doctor")
+        db.session.add(user)
+        db.session.commit()
+
+
+        dept_id = request.form.get("dept_id")
+        full_name=request.form.get("full_name")
+
+        new_doctor=Doctor(user_id=request.form.get("user_id"),full_name=full_name,experience_years=request.form.get("experience"),dept_id=dept_id,email=request.form.get("email"),bio=request.form.get("bio"),is_available=bool(request.form.get("is_available")))
         db.session.add(new_doctor)
         db.session.commit()
 
+
+        days=["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+         
+        for d in days:
+            availability=DoctorAvailability(doctor_id=new_doctor.doctor_id,day_of_week=d,morning_slot=False,afternoon_slot=False,evening_slot=False)
+            db.session.add(availability)
+        
+        db.session.commit()
         return redirect("/admin")
-    return render_template("add_doc.html")
+    
+    departments=Department.query.all()
+    return render_template("add_doc.html",departments=departments)
     
 
 
 @app.route("/doctor")
 def doctor_dashboard():
     user_id = session.get('user_id')
+    appointments = Appointment.query.all()
+    doctor = Doctor.query.filter_by(user_id=user_id).first()
+    
     if not user_id:
         return redirect('/login')
-    doctor = Doctor.query.filter_by(user_id=user_id).first()
+    
+    appointments = Appointment.query.filter_by(doctor_id=doctor.doctor_id,status="booked").all()
+    assigned_patients=Appointment.query.filter_by(doctor_id=doctor.doctor_id,status="completed").all()
+
     if not doctor:
         return "Doctor not found", 404
-    return render_template("doctor_dash.html", doctor=doctor)
+    return render_template("doctor_dash.html", doctor=doctor,appointments=appointments,assigned_patients=assigned_patients)
 
+@app.route("/doctor_set_avail/<int:doctor_id>",methods=['GET','POST'])
+
+def doc_set_avail(doctor_id):
+    doctor=Doctor.query.get(doctor_id)
+
+    if request.method=="POST":
+
+        lis=DoctorAvailability.query.filter_by(doctor_id=doctor_id).all()
+
+        for slot in lis:
+            day=slot.day_of_week
+
+            slot.morning_slot=True if request.form.get(f"{day}_morning") else False
+            slot.afternoon_slot = True if request.form.get(f"{day}_afternoon") else False
+            slot.evening_slot = True if request.form.get(f"{day}_evening") else False
+
+        db.session.commit()
+        return redirect(f"/doctor_schedule/{doctor_id}")
+    lis = DoctorAvailability.query.filter_by(doctor_id=doctor_id).all()
+    week = {slot.day_of_week: slot for slot in lis}
+
+    return render_template("doctor_set_avail.html", doctor=doctor, week=week)
 
     
 @app.route("/patient")
@@ -183,32 +229,111 @@ def patient_dashboard():
     if not patient:
         return "Patient not found!"
     
-    doctors = Doctor.query.all()
-    branches = db.session.query(Doctor.specialization).distinct().all()
-    branches = [b[0] for b in branches]  # list-tup to string
+    departments=Department.query.all()
+    
+    return render_template("patient_dash.html",patient=patient,departments=departments)
 
-    return render_template("patient_dash.html",patient=patient,doctors=doctors,branches=branches)
+
+
+@app.route('/view_doctor/<int:dept_id>',methods=['GET'])
+def view_doctor(dept_id):
+    department=Department.query.get(dept_id)
+    doctors=Doctor.query.filter_by(dept_id=dept_id).all()
+    return render_template("doctors_list.html",doctors=doctors,dept_id=dept_id,department=department)
+
+@app.route('/doctor_schedule/<int:doctor_id>',methods=['GET'])
+def doctor_schedule(doctor_id):
+    doctor=Doctor.query.get(doctor_id)
     
 
-@app.route('/patient-request/<specialization>')
-def view_specialization(specialization):
-    doctors=Doctor.query.filter_by(specialization=specialization).all()
-    return render_template("doctor_branch.html",doctors=doctors,specialization=specialization)
+    week = {
+        "Monday":    {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Tuesday":   {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Wednesday": {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Thursday":  {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Friday":    {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Saturday":  {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Sunday":    {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+    }
+
+    avail=DoctorAvailability.query.filter_by(doctor_id=doctor_id).all()
+    
+    for slot in avail:
+        day=slot.day_of_week
+        
+        if day in week:
+            week[day]['morning_slot']=slot.morning_slot
+            week[day]['afternoon_slot'] = slot.afternoon_slot
+            week[day]['evening_slot']=slot.evening_slot
+
+
+    return render_template("doctor_schedule.html",doctor=doctor,week=week)
+
+
+@app.route('/check_avail/<int:doctor_id>',methods=['GET'])
+def check_avail(doctor_id):
+    doctor=Doctor.query.get(doctor_id)
     
 
+    week = {
+        "Monday":    {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Tuesday":   {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Wednesday": {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Thursday":  {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Friday":    {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Saturday":  {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+        "Sunday":    {"morning_slot": False, "afternoon_slot": False, "evening_slot": False},
+    }
+
+    avail=DoctorAvailability.query.filter_by(doctor_id=doctor_id).all()
+    
+    for slot in avail:
+        day=slot.day_of_week
+        
+        if day in week:
+            week[day]['morning_slot']=slot.morning_slot
+            week[day]['afternoon_slot'] = slot.afternoon_slot
+            week[day]['evening_slot']=slot.evening_slot
+
+
+    return render_template("doctor_avail.html",doctor=doctor,week=week)
+
+
+
+@app.route('/book/<int:doctor_id>/<day>/<slot>',methods=['GET'])
+def book_appointment(doctor_id,day,slot):
+    user_id=session.get("user_id")
+    patient=Patient.query.filter_by(user_id=user_id).first()
+    doctor=Doctor.query.get(doctor_id)
+    
+    existing=Appointment.query.filter_by(patient_id=patient.patient_id,doctor_id=doctor_id,appointment_day=day,appointment_slot=slot).first()
+
+
+    if existing:
+        return "You already booked this slot."
     
 
+    appo = Appointment(
+        patient_id=patient.patient_id,
+        doctor_id=doctor_id,
+        dept_id=Doctor.query.get(doctor_id).dept_id,
+        appointment_day=day,
+        appointment_slot=slot,
+        status="booked"
+    )
+    db.session.add(appo)
+    db.session.commit()
 
+    return render_template("booking_success.html",day=day,slot=slot,doctor=doctor)
 
+@app.route('/appointment_completed/<int:appointment_id>')
+def appointment_completed(appointment_id):
+    appoint=Appointment.query.get(appointment_id)
 
+    appoint.status="completed"
+    db.session.commit()
 
-
-
-
-
-
-
-
+    return redirect("/doctor")
 
 
 

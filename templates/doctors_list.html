@@ -16,14 +16,14 @@
     <div id="canvas">
       <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container-fluid">
-          <a class="navbar-brand" href="#">Department of {{}}</a>       
+          <a class="navbar-brand" href="#">Department of {{department.dept_name}}</a>       
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
               <ul class="navbar-nav ms-auto">
                 <li class="nav-item">
                   <a class="nav-link active" aria-current="page" href="/history">History</a>
                 </li>
                 <li class="nav-item">
-                  <a class="nav-link active" aria-current="page" href="/login">Login</a>          
+                  <a class="nav-link active" aria-current="page" href="/patient">back</a>          
               </ul>
             </div>  
         </div>
@@ -40,23 +40,19 @@
         
 
             <tbody>  
-                {% for patients in upcoming_appointments %}
+                {% for doc in doctors %}
 
                 <tr>
-                    <td>{{Doctor.Name}}</td>
+                    <td>{{doc.full_name}}</td>
                     <td>
-                        <button class="btn btn-outline-primary">check availability</button>                                            </>
-                    </td>
-                </tr>
-                <tr>
-                    <td>{{Doctor.Name}}</td>
-                    <td>
-                        <button class="btn btn-outline-primary">check availability</button>                                            </>
+                      <a href="/check_avail/{{ doc.doctor_id }}" class="btn btn-primary">check availability</a>
+                                                                                                                                    
                     </td>
                 </tr>
                 
-            </tbody>
+            
             {% endfor %}
+          </tbody>
         </table>
     </div>
   

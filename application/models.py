@@ -2,7 +2,7 @@ from .database import db
 
 class User(db.Model):
     __tablename__ = 'user'
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True,autoincrement=True)
     username = db.Column(db.String(), unique=True, nullable=False)
     email = db.Column(db.String(), unique=True, nullable=False)
     password = db.Column(db.String(), nullable=False)
@@ -13,7 +13,7 @@ class User(db.Model):
 class Patient(db.Model):
     __tablename__ = 'patient'
     patient_id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False,unique=True)
     full_name = db.Column(db.String(), nullable=False)
     gender = db.Column(db.String())
     dob = db.Column(db.Date)
@@ -35,9 +35,8 @@ class Department(db.Model):
 class Doctor(db.Model):
     __tablename__ = 'doctor'
     doctor_id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'),unique=True)
     full_name = db.Column(db.String())
-    specialization = db.Column(db.String())
     dept_id = db.Column(db.Integer, db.ForeignKey('department.dept_id'))
     experience_years = db.Column(db.Integer)
     email = db.Column(db.String())
@@ -50,8 +49,8 @@ class Doctor(db.Model):
 class DoctorAvailability(db.Model):
     __tablename__ = 'doctor_availability'
     availability_id = db.Column(db.Integer, primary_key=True)
+    day_of_week = db.Column(db.String(10), nullable=False)
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.doctor_id', ondelete='CASCADE'))
-    available_date = db.Column(db.Date, nullable=False)
     morning_slot = db.Column(db.Boolean, default=False)
     afternoon_slot = db.Column(db.Boolean, default=False)
     evening_slot = db.Column(db.Boolean, default=False)
@@ -63,8 +62,8 @@ class Appointment(db.Model):
     patient_id = db.Column(db.Integer, db.ForeignKey('patient.patient_id', ondelete='CASCADE'))
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.doctor_id', ondelete='CASCADE'))
     dept_id = db.Column(db.Integer, db.ForeignKey('department.dept_id'))
-    appointment_date = db.Column(db.Date, nullable=False)
-    time_slot = db.Column(db.String(20), nullable=False)
+    appointment_day = db.Column(db.String(10), nullable=False)
+    appointment_slot = db.Column(db.String(20), nullable=False)
     status = db.Column(db.String(20), default='booked')
     treatment = db.relationship('Treatment', backref='appointment', uselist=False, cascade='all, delete-orphan')
 
