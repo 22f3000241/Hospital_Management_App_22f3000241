@@ -21,9 +21,6 @@
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                   
                   <li class="nav-item">
-                    <a class="nav-link" href="/login">Log Out</a>
-                  </li>
-                  <li class="nav-item">
                     <a class="nav-link" href="/admin">Go Back</a>
                   </li>
                   
@@ -37,7 +34,7 @@
               {% if results %}
               <div id="table" class="border" style="max-height:200px;overflow-y: scroll;">
               <table class="table">
-                {% if key == "Doctor" %}
+                {% if key == "doctor" %}
                 <thead>
                   <tr>
                     <th scope="col">DOCTOR ID</th>
@@ -51,7 +48,7 @@
                         <tr>
                           <th scope="row">{{result.doctor_id}}</th>
                           <td>{{result.full_name}}</td>
-                          <td>{{result.specialization}}</td>
+                          <td>{{result.department.dept_name}}</td>
                           <td>{{result.is_available}}</td>
                         </tr>
                   {% endfor %}

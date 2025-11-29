@@ -42,12 +42,6 @@
 
 
                 <div class="mb-3">
-
-                    <label for="user_id" class="form-label">UserID:</label>
-                    <input type="number" class="form-control" name="user_id" id="user_id" value="{{ doctor.user_id}}">
-                </div>
-
-                <div class="mb-3">
                     <label for="experience" class="form-label">Experience(years)</label>
                     <input type="number" class="form-control"  id="experience" name="experience" value="{{ doctor.experience_years}}">
                 </div>
@@ -55,12 +49,7 @@
                     <label for="email" class="form-label">Email</label>
                     <input type="email" class="form-control"  id="email" name="email" value="{{ doctor.email}}">
                 </div>
-                <div class="mb-3">
-
-                    <label for="dept_id" class="form-label">Department ID</label>
-                    <input type="number" class="form-control" name="dept_id" id="dept_id" value="{{ doctor.dept_id}}">
-                </div>
-                <div class="mb-3">
+                <div>
                     <label for="bio" class="form-label">Bio</label>
                     <textarea class="form-control" name="bio" id="bio" rows="3">{{ doctor.bio }}</textarea>
                 </div>

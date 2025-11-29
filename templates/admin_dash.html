@@ -43,8 +43,8 @@
               <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" name="search">
               <select class="form-select me-2" aria-label="Default select example" name="key">
                 
-                <option value="user">Doctor</option>
-                <option value="e-book">Patient</option>
+                <option value="doctor">Doctor</option>
+                <option value="patient">Patient</option>
               </select>
               <button class="btn btn-outline-success" type="submit">Search</button>
             </form>
@@ -115,7 +115,7 @@
                 <td>{{ patient.full_name }}</td>
                 <td class="text-center">
                   
-                  <a href="/edit_patient/{{patient.patient_id}}"  class="btn btn-danger me-2">edit</a>
+                  <a href="/edit_patient/{{patient.patient_id}}?role=admin"  class="btn btn-danger me-2">edit</a>
                   <a href="/delete_patient/{{patient.patient_id}}"  class="btn btn-secondary me-2">delete</a>
                   
                 </td>
@@ -157,7 +157,7 @@
                 <td>{{ appointment.doctor.department.dept_name}}</td>
 
                 <td class="text-center-2">
-                  <button type="button" class="btn btn-primary me-2">View</button>
+                  <a href="/patient_hist/{{ appointment.appointment_id }}?role=admin" class="btn btn-primary me-2">View</>
                 </td>
               </tr>
               

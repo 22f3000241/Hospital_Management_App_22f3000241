@@ -28,11 +28,11 @@
       <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container-fluid">
 
-
-         
           <div class="collapse navbar-collapse" id="navbarSupportedContent">
               <li class="nav-item">
-                <a class="btn btn-primary" href="/back"> Back </a>
+                <a class="btn btn-primary"
+                href="{% if role == 'admin' %}/admin{% elif role == 'doctor' %}/doctor{% else %}/patient{% endif %}">Back</a>
+
                 
           </div>
         </div>
@@ -46,9 +46,9 @@
       
     <div class="card" style="width: 50rem;">
         <ul class="list-group list-group-flush">
-            <li class="list-group-item"><b>Patient Name:{{}}</b></li>
-            <li class="list-group-item"><b>Doctor's Name:{{}}</b></li>
-            <li class="list-group-item"><b>Department:{{}}</b></li>
+            <li class="list-group-item"><b>Patient Name</b>:  {{patient.full_name}}</li>
+            <li class="list-group-item"><b>Doctor's Name</b>:  {{doctor.full_name}}</li>
+            <li class="list-group-item"><b>Department</b>:    {{dept.dept_name}}</li>
         </ul>
     </div>
     <br>
@@ -69,16 +69,14 @@
             </thead>
             <tbody>
 
-              {% for patient in registered_patients %}
-
+             
               <tr>
-                <th scope="row">{{ patient.id }}</th>
-                <td>{{ patient.Name }}</td>
-                <td>{{ patient.diagonosis }}</td>
-                <td>{{ patient.medicine }}</td>               
+                <th scope="row">{{ treatment.treatment_id }}</th>
+                <td>{{treatment.test_done}}</td>
+                <td>{{treatment.diagnosis}}</td>
+                <td>{{treatment.medicine }}</td>               
               </tr>
               
-              {% endfor %}
             </tbody>
           </table>
         </div>

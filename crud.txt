@@ -5,11 +5,23 @@ python
 
 #create
 
-user1=User(username="admin123",email="admin@user.com",password="1234",type="admin") 
+>>> db.drop_all()  # drops all
+
+user1=User(username="admin123",email="admin@user.com",password="1234",role="admin") 
 db.session.add(user1)
 db.session.commit()
 
 
 d1=Department(dept_name="Cardiology" , description="Hear related")
 db.session.add(d1)
+
+depts = [
+    Department(dept_name="Gynecology", description="Women health"),
+    Department(dept_name="Physiotherapy", description="Physical therapy"),
+    Department(dept_name="Neurology", description="Brain and nerves"),
+    Department(dept_name="Pediatrics", description="Child health")
+]
+
+db.session.add_all(depts)
+
 db.session.commit()

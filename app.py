@@ -17,8 +17,30 @@ app=create_app()
 from application.controllers import *
 
 if __name__=='__main__':
-    #db.create_all()
-    #user1=User(username="admin123",email="admin@user.com",password="1234",type="admin")
-    #db.session.add(user1)
-    #db.session.commit()
+    
+    if db.session.query(User).filter_by(username="admin123").first() is None:
+        admin=User(username="admin123",email="admin@user.com",password="1234",role="admin")
+        db.session.add(admin)
+        db.session.commit()
+
+    if db.session.query(Department).count() == 0:
+        
+        depts=[
+            Department(dept_name="Cardiology", description="Heart related"),
+            Department(dept_name="Gynecology", description="Women health"),
+            Department(dept_name="Physiotherapy", description="Physical therapy"),
+            Department(dept_name="Neurology", description="Brain and nerves"),
+            Department(dept_name="Pediatrics", description="Child health"),
+            Department(dept_name="Orthopedics", description="Bone and joints"),
+            Department(dept_name="Dermatology", description="Skin"),
+            Department(dept_name="ENT", description="Ear, Nose, Throat"),
+            Department(dept_name="Oncology", description="Cancer"),
+            Department(dept_name="Gastroenterology", description="Digestive system")
+
+
+        ]
+        db.session.add_all(depts)
+        db.session.commit()
+
+
     app.run()

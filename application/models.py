@@ -6,13 +6,13 @@ class User(db.Model):
     username = db.Column(db.String(), unique=True, nullable=False)
     email = db.Column(db.String(), unique=True, nullable=False)
     password = db.Column(db.String(), nullable=False)
-    type = db.Column(db.String(), default='patient') # admin, doctor, or patient
+    role = db.Column(db.String(), default='patient') # admin, doctor, or patient
 
 
 
 class Patient(db.Model):
     __tablename__ = 'patient'
-    patient_id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, primary_key=True,autoincrement=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False,unique=True)
     full_name = db.Column(db.String(), nullable=False)
     gender = db.Column(db.String())
@@ -26,7 +26,7 @@ class Patient(db.Model):
 
 class Department(db.Model):
     __tablename__ = 'department'
-    dept_id = db.Column(db.Integer, primary_key=True)
+    dept_id = db.Column(db.Integer, primary_key=True,autoincrement=True)
     dept_name = db.Column(db.String(100), unique=True)
     description = db.Column(db.Text)
     doctors = db.relationship('Doctor', backref='department', cascade='all, delete-orphan')
@@ -34,7 +34,7 @@ class Department(db.Model):
 
 class Doctor(db.Model):
     __tablename__ = 'doctor'
-    doctor_id = db.Column(db.Integer, primary_key=True)
+    doctor_id = db.Column(db.Integer, primary_key=True,autoincrement=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'),unique=True)
     full_name = db.Column(db.String())
     dept_id = db.Column(db.Integer, db.ForeignKey('department.dept_id'))
@@ -58,7 +58,7 @@ class DoctorAvailability(db.Model):
 
 class Appointment(db.Model):
     __tablename__ = 'appointment'
-    appointment_id = db.Column(db.Integer, primary_key=True)
+    appointment_id = db.Column(db.Integer, primary_key=True,autoincrement=True)
     patient_id = db.Column(db.Integer, db.ForeignKey('patient.patient_id', ondelete='CASCADE'))
     doctor_id = db.Column(db.Integer, db.ForeignKey('doctor.doctor_id', ondelete='CASCADE'))
     dept_id = db.Column(db.Integer, db.ForeignKey('department.dept_id'))
@@ -66,15 +66,15 @@ class Appointment(db.Model):
     appointment_slot = db.Column(db.String(20), nullable=False)
     status = db.Column(db.String(20), default='booked')
     treatment = db.relationship('Treatment', backref='appointment', uselist=False, cascade='all, delete-orphan')
-
+    department = db.relationship('Department')
 
 class Treatment(db.Model):
     __tablename__ = 'treatment'
-    treatment_id = db.Column(db.Integer, primary_key=True)
+    treatment_id = db.Column(db.Integer, primary_key=True,autoincrement=True)
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointment.appointment_id', ondelete='CASCADE'))
     diagnosis = db.Column(db.Text)
     medicine = db.Column(db.Text)
-    test_done = db.Column(db.Text)
+    test_done = db.Column(db.Boolean,default=False)
 
     
 

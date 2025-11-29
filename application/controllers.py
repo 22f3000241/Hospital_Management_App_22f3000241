@@ -13,13 +13,13 @@ def login():
         if this_user:
             if this_user.password == password:
                 session['user_id']=this_user.id
-                session['user_type']=this_user.type
+                session['user_role']=this_user.role
 
-                if this_user.type == 'admin':
+                if this_user.role == 'admin':
                     return redirect("/admin")
-                elif this_user.type == 'doctor':
+                elif this_user.role == 'doctor':
                     return redirect("/doctor")
-                elif this_user.type == 'patient':
+                elif this_user.role == 'patient':
                     patient=Patient.query.filter_by(user_id=this_user.id).first()
 
                     if not patient:
@@ -36,6 +36,9 @@ def login():
             
     return render_template("login.html")
 
+@app.route("/")
+def home():
+    return redirect("/login")
 
 @app.route("/register",methods=["GET","POST"])
 def register():
@@ -74,20 +77,26 @@ def admin():
 
 @app.route("/search")
 def search():
-    search_word=request.args.get("search")
-    key=request.args.get("key")
-    if key=="Doctor":
-        results=Doctor.query.filter(Doctor.full_name.ilike(f"%{search_word}%"))
-    else:
-        results=Doctor.query.filter(Doctor.full_name.ilike(f"%{search_word}%"))
-    return render_template("results.html",results=results,key=key)
+    search_word = request.args.get("search")
+    key = request.args.get("key")
+    results = []  
+    if key == "doctor":
+        results = Doctor.query.filter(Doctor.full_name.ilike(f"%{search_word}%")).all()
+    elif key == "patient":
+        results = Patient.query.filter(Patient.full_name.ilike(f"%{search_word}%")).all()
+
+    return render_template("results.html", results=results, key=key)
+
 
 @app.route('/delete_doctor/<int:doctor_id>', methods=['GET', 'POST'])
 def delete_doctor(doctor_id):
     doctor = Doctor.query.get(doctor_id)
     user=User.query.get(doctor.user_id)
+
+    if user:
+        db.session.delete(user)
+    
     db.session.delete(doctor)
-    db.session.delete(user)
     db.session.commit()
     return redirect("/admin")
 
@@ -95,8 +104,11 @@ def delete_doctor(doctor_id):
 def delete_patient(patient_id):
     patient=Patient.query.get(patient_id)
     user=User.query.get(patient.user_id)
+    if user:
+        db.session.delete(user)
+
     db.session.delete(patient)
-    db.session.delete(user)
+    
     db.session.commit()
     return redirect("/admin")
 
@@ -105,62 +117,67 @@ def edit_doctor(doctor_id):
     doctor=Doctor.query.get(doctor_id)
     return render_template('edit_doctor.html',doctor=doctor)
 
-@app.route('/edit_patient/<int:patient_id>',methods=['GET'])
+@app.route('/edit_patient/<int:patient_id>',methods=['GET','POST'])
 def edit_patient(patient_id):
     patient=Patient.query.get(patient_id)
+    role = request.args.get('role')  # admin OR patient
+
+    if request.method =='POST':
+       patient.full_name=request.form['full_name']
+       patient.gender=request.form['gender']
+    
+       patient.contact=request.form['contact']
+       patient.email=request.form['email']
+       patient.address=request.form['address']
+       patient.blood_group=request.form['blood_group']
+       dob=request.form['dob']
+       if dob=='None' or dob=='':
+            
+            patient.dob=None
+       else:
+            
+            patient.dob=datetime.strptime(dob,"%Y-%m-%d").date()
+
+       db.session.commit()
+
+
+       if role == 'admin':
+            
+            return redirect('/admin')
+       
+       else:
+            
+
+            return redirect('/patient')
+       
     return render_template('edit_patient.html',patient=patient)
 
 @app.route('/update_doctor/<int:doctor_id>',methods=['POST'])
 def update_doctor(doctor_id):
     doctor=Doctor.query.get(doctor_id)
     doctor.full_name=request.form['full_name']
-    doctor.user_id=request.form['user_id']
     doctor.email=request.form['email']
-    doctor.dept_id = request.form['dept_id']
     doctor.bio = request.form['bio']
     doctor.is_available = 'is_available' in request.form
     db.session.commit()
     return redirect("/admin")
 
-@app.route('/update_patient/<int:patient_id>',methods=['POST'])
-def update_patient(patient_id):
-    patient=Patient.query.get(patient_id)
-    patient.user_id=request.form['user_id']
-    patient.full_name=request.form['full_name']
-    patient.gender=request.form['gender']
-    
-    patient.contact=request.form['contact']
-    patient.email=request.form['email']
-    patient.address=request.form['address']
-    patient.blood_group=request.form['blood_group']
-    
-    dob=request.form['dob']
-    if dob=='None' or dob=='':
-        patient.dob=None
-    else:
-        patient.dob=datetime.strptime(dob,"%d-%m-%Y").date()
-
-
-    db.session.commit()
-    return redirect("/admin")
 
 
 @app.route("/add_doctor",methods=["GET","POST"])
 def add_doctor():
     if request.method=="POST":
-
         username=request.form.get("email")
         password=request.form.get("password")
         email=request.form.get("email")
-        user=User(username=email,password=password,email=email,type="doctor")
+        user=User(username=email,password=password,email=email,role="doctor")
         db.session.add(user)
         db.session.commit()
-
 
         dept_id = request.form.get("dept_id")
         full_name=request.form.get("full_name")
 
-        new_doctor=Doctor(user_id=request.form.get("user_id"),full_name=full_name,experience_years=request.form.get("experience"),dept_id=dept_id,email=request.form.get("email"),bio=request.form.get("bio"),is_available=bool(request.form.get("is_available")))
+        new_doctor=Doctor(user_id=user.id,full_name=full_name,experience_years=request.form.get("experience"),dept_id=dept_id,email=request.form.get("email"),bio=request.form.get("bio"),is_available=bool(request.form.get("is_available")))
         db.session.add(new_doctor)
         db.session.commit()
 
@@ -182,6 +199,7 @@ def add_doctor():
 @app.route("/doctor")
 def doctor_dashboard():
     user_id = session.get('user_id')
+    
     appointments = Appointment.query.all()
     doctor = Doctor.query.filter_by(user_id=user_id).first()
     
@@ -218,6 +236,43 @@ def doc_set_avail(doctor_id):
 
     return render_template("doctor_set_avail.html", doctor=doctor, week=week)
 
+@app.route("/patient_update/<int:appointment_id>",methods=['GET','POST'])
+
+def patient_update(appointment_id):
+    appointment=Appointment.query.get(appointment_id)
+    
+    if appointment.treatment is None:
+        new_treat=Treatment(appointment_id=appointment_id,diagnosis="",medicine="",test_done=False)
+        db.session.add(new_treat)
+        db.session.commit()
+    
+    treat = appointment.treatment
+
+    if request.method == 'POST':
+        treat.diagnosis=request.form.get("diagnosis")
+        treat.medicine=request.form.get("medicine")
+
+        treat.test_done = bool(request.form.get("test_done"))
+
+       
+
+        db.session.commit()
+
+        return redirect("/doctor")
+    
+    return render_template("update_patient_hist.html",appointment = appointment,treatment = treat,patient = appointment.patient,doctor = appointment.doctor,dept = appointment.department)
+
+@app.route("/patient_hist/<int:appointment_id>",methods=['GET','POST'])
+
+def patient_hist(appointment_id):
+    appointment=Appointment.query.get(appointment_id)
+    role = request.args.get('role') 
+    treat = appointment.treatment       
+    return render_template("patient_hist.html",appointment = appointment,treatment = treat,patient = appointment.patient,doctor = appointment.doctor,dept = appointment.department,role=role)
+
+
+
+
     
 @app.route("/patient")
 def patient_dashboard():
@@ -230,10 +285,20 @@ def patient_dashboard():
         return "Patient not found!"
     
     departments=Department.query.all()
+    completed_appointments=Appointment.query.filter_by( patient_id=patient.patient_id, status="completed").all()
     
-    return render_template("patient_dash.html",patient=patient,departments=departments)
+    latest_appointment = completed_appointments[-1] if completed_appointments else None
+    
+    return render_template("patient_dash.html",patient=patient,departments=departments,latest_appointment=latest_appointment)
 
+@app.route("/cancel/<int:appointment_id>")
+def cancel_appointment(appointment_id):
 
+    appointment = Appointment.query.get(appointment_id)
+    
+    db.session.delete(appointment)
+    db.session.commit()
+    return redirect("/patient")
 
 @app.route('/view_doctor/<int:dept_id>',methods=['GET'])
 def view_doctor(dept_id):

@@ -32,54 +32,74 @@
         <div id="canvas">
             <div id="form-body">                
                 <h2>Update Patient</h2>
-                <form method="POST" action="/update_patient/{{patient.patient_id}}">
+
                 
-                <br>
-                <div class="mb-3">
-                    <label for="full_name" class="form-label">Full Name:</label>
-                    <input type="text" class="form-control" id="full_name" name="full_name" value="{{ patient.full_name}}">
-                </div>
+                <form method="POST" action="/edit_patient/{{ patient.patient_id }}?role={{ request.args.get('role') }}">
 
-                <div class="mb-3">
+                    <br>
 
-                    <label for="user_id" class="form-label">UserID:</label>
-                    <input type="number" class="form-control" name="user_id" id="user_id" value="{{ patient.user_id}}">
-                </div>
+                    <div class="mb-3">
 
-                <div class="mb-3">
-                    <label for="gender" class="form-label">Gender:</label>
-                    <input type="text" class="form-control"  id="gender" name="gender" value="{{ patient.gender}}">
-                </div>
-                <div class="mb-3">
-                    <label for="dob" class="form-label">Date of Birth:</label>
-                    <input type="dob" class="form-control"  id="dob" name="dob" value="{{ patient.dob}}">
-                </div>
-                <div class="mb-3">
+                        <label for="full_name" class="form-label">Full Name:</label>
 
-                    <label for="contact" class="form-label">Contact:</label>
-                    <input type="text" class="form-control" name="contact" id="contact" value="{{ patient.contact}}">
-                </div>
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email:</label>
-                    <input type="email" class="form-control" name="email" id="email" value="{{ patient.email }}">
+                        <input type="text" class="form-control" id="full_name" name="full_name" value="{{ patient.full_name}}">
+                    </div>
 
-                </div>
-                <div class="mb-3">
-                    <label for="address" class="form-label">Address:</label>
-                    <textarea class="form-control" id="address" name="address" rows="3">{{ patient.address }}</textarea>
-                </div>
+                    <div class="mb-3">
+
+                        <label for="gender" class="form-label">Gender:</label>
+                        <input type="text" class="form-control"  id="gender" name="gender" value="{{ patient.gender}}">
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="dob" class="form-label">Date of Birth:</label>
+                        <input type="date" class="form-control"  id="dob" name="dob" value="{{ patient.dob}}">
+                    </div>
+
+                    <div class="mb-3">
+
+
+                        <label for="contact" class="form-label">Contact:</label>
+                        <input type="text" class="form-control" name="contact" id="contact" value="{{ patient.contact}}">
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="email" class="form-label">Email:</label>
+                        <input type="email" class="form-control" name="email" id="email" value="{{ patient.email }}">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="address" class="form-label">Address:</label>
+                        <textarea class="form-control" id="address" name="address" rows="3">{{ patient.address }}</textarea>
+                    </div>
                 
-                <div class="mb-3">
-                    <label for="blood_group" class="form-label">Blood Group:</label>
-                    <input type="text" class="form-control" id="blood_group" name="blood_group" value="{{ patient.blood_group }}">
-                </div>
+                    <div class="mb-3">
+
+                        <label for="blood_group" class="form-label">Blood Group:</label>
+                        <input type="text" class="form-control" id="blood_group" name="blood_group" value="{{ patient.blood_group }}">
+                    </div>
 
 
-                <button type="submit" class="btn btn-primary w-100">Update</button>
-                <br>
-                <br>
-                <a href ="/admin" class="btn btn-danger">Cancel</a>
-            </form>
+                    <button type="submit" class="btn btn-primary w-100">Update</button>
+
+                    <br>
+                    <br>
+
+                    {% if request.args.get('role') == 'admin' %}
+
+                    <a href="/admin" class="btn btn-danger w-100">Cancel</a>
+
+                    {% else %}
+
+                    <a href="/patient" class="btn btn-danger w-100">Cancel</a>
+
+                    {% endif %}
+
+                </form>
                 
                 
             </div>
