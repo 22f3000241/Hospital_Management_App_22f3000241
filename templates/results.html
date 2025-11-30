@@ -67,7 +67,29 @@
                           <tr>
                             <th scope="row">{{result.patient_id}}</th>
                             <td>{{result.full_name}}</td>
-                            <td>{{result.appointments}}</td>
+                            <td>
+                              {% if result.appointments %}
+                              <ul style="padding-left: 15px; margin: 0;">
+                                {% for a in result.appointments %}
+                                     <li>
+                                      Doctor: {{ a.doctor.full_name }} |
+                                      Dept: {{ a.department.dept_name }} |
+                                      Day: {{ a.appointment_day }} |
+                                      Slot: {{ a.appointment_slot }} |
+                                       Status: {{ a.status }}
+
+                                     </li>
+
+                                {% endfor %}
+
+                                </ul>
+
+                                {% else %} 
+
+                                    No Appointments
+                                {% endif %}     
+                            </td>
+                                 
                             <td>{{result.contact}}</td>
                         
                           </tr>

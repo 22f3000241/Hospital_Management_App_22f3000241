@@ -2,6 +2,7 @@ from flask import Flask ,render_template,redirect,request,session
 from flask import current_app as app
 from .models import *
 from datetime import datetime
+import matplotlib.pyplot as  plt
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -30,9 +31,9 @@ def login():
                 else:
                     return "Invalid user type"
             else:
-                return "Incorrect password"
+                return render_template("incorrect_pass.html")
         else:
-            return "User does not exist"
+            return render_template("not_exists.html")
             
     return render_template("login.html")
 
@@ -252,7 +253,7 @@ def patient_update(appointment_id):
         treat.diagnosis=request.form.get("diagnosis")
         treat.medicine=request.form.get("medicine")
 
-        treat.test_done = bool(request.form.get("test_done"))
+        treat.test_done ="test_done" in request.form
 
        
 
@@ -267,9 +268,15 @@ def patient_update(appointment_id):
 def patient_hist(appointment_id):
     appointment=Appointment.query.get(appointment_id)
     role = request.args.get('role') 
-    treat = appointment.treatment       
+    treat = appointment.treatment
+
+    
     return render_template("patient_hist.html",appointment = appointment,treatment = treat,patient = appointment.patient,doctor = appointment.doctor,dept = appointment.department,role=role)
 
+@app.route("/no_history")
+def no_history():
+    role = request.args.get("role")
+    return render_template("no_history.html", role=role)
 
 
 
@@ -289,7 +296,12 @@ def patient_dashboard():
     
     latest_appointment = completed_appointments[-1] if completed_appointments else None
     
-    return render_template("patient_dash.html",patient=patient,departments=departments,latest_appointment=latest_appointment)
+
+    if latest_appointment:
+        history_link = f"/patient_hist/{latest_appointment.appointment_id}?role=patient"
+    else:
+        history_link = "/no_history?role=patient"
+    return render_template("patient_dash.html",patient=patient,departments=departments,latest_appointment=latest_appointment, history_link=history_link)
 
 @app.route("/cancel/<int:appointment_id>")
 def cancel_appointment(appointment_id):
@@ -361,7 +373,7 @@ def check_avail(doctor_id):
             week[day]['evening_slot']=slot.evening_slot
 
 
-    return render_template("doctor_avail.html",doctor=doctor,week=week)
+    return render_template("doctor_avail.html",doctor=doctor,week=week,dept_id=doctor.dept_id )
 
 
 
@@ -399,6 +411,28 @@ def appointment_completed(appointment_id):
     db.session.commit()
 
     return redirect("/doctor")
+
+
+@app.route("/summary")
+
+def summary():
+    tot=User.query.count()
+    doc=Doctor.query.count()
+    pat=Patient.query.count()
+    
+# Pie chart
+    labels=["Total user","No of doctors","Patients"]
+    sizes=[tot,doc,pat]
+    colors=["blue","yellow","green"]
+
+    plt.figure(figsize=(6,6))
+    plt.pie(sizes, labels=labels, colors=colors, autopct="%1.1f%%")
+    plt.title("User Statistics")
+    plt.savefig("static/pie.png")
+    plt.clf()
+
+
+    return render_template("summary.html")
 
 
 

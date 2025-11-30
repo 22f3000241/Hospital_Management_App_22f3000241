@@ -1,0 +1,10 @@
+<a class="btn btn-primary"
+   href="{% if role == 'patient' %}/patient
+          {% elif role == 'doctor' %}/doctor
+          {% else %}/admin
+          {% endif %}">
+    Back
+</a>
+
+<h2>No medical history available</h2>
+<p>This patient hasn't completed any appointment yet.</p>
