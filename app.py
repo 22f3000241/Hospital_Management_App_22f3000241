@@ -30,13 +30,9 @@ if __name__=='__main__':
             Department(dept_name="Gynecology", description="Women health"),
             Department(dept_name="Physiotherapy", description="Physical therapy"),
             Department(dept_name="Neurology", description="Brain and nerves"),
-            Department(dept_name="Pediatrics", description="Child health"),
-            Department(dept_name="Orthopedics", description="Bone and joints"),
             Department(dept_name="Dermatology", description="Skin"),
             Department(dept_name="ENT", description="Ear, Nose, Throat"),
-            Department(dept_name="Oncology", description="Cancer"),
             Department(dept_name="Gastroenterology", description="Digestive system")
-
 
         ]
         db.session.add_all(depts)
